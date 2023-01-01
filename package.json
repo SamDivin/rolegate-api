@@ -6,3 +6,12 @@
   "type": "module",
   "scripts": {
     "build:native": "make -C native all",
+    "build": "make -C native all && node scripts/build.mjs",
+    "start": "tsx src/server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test:cpp": "make -C native test",
+    "test": "make -C native test && vitest run"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.15",
+    "express": "^4.21.2",
