@@ -1,0 +1,8 @@
+{
+  "name": "rolegate-api",
+  "version": "1.0.0",
+  "description": "Flagship #1 — Declarative RBAC, HttpOnly Cookie Sessions, Refresh-Token Family Reuse Detection & C++20 PBKDF2-HMAC-SHA256",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:native": "make -C native all",
