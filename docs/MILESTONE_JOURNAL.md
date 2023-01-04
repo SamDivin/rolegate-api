@@ -3,3 +3,4 @@
 | Seq | Timestamp (CAT) | Engineering Milestone |
 |---:|---|---|
 | 11 | 2023-01-04 09:31 | Merge feature branch: add Kinyarwanda (RW), English (EN), and French (FR) copy |
+| 18 | 2023-01-04 15:22 | Merge feature branch: document trust boundaries and payload caps |
