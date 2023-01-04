@@ -36,3 +36,22 @@ CREATE TABLE IF NOT EXISTS api_service_keys (
   key_id TEXT PRIMARY KEY,
   label TEXT NOT NULL,
   scope TEXT NOT NULL,
+  created_by TEXT NOT NULL REFERENCES users(user_id),
+  revoked BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS security_audit_log (
+  audit_id TEXT PRIMARY KEY,
+  seq_no BIGSERIAL UNIQUE NOT NULL,
+  event_type TEXT NOT NULL,
+  actor_user_id TEXT,
+  actor_role TEXT,
+  target_path TEXT NOT NULL,
+  http_status INTEGER NOT NULL,
+  family_id TEXT,
+  correlation_id TEXT NOT NULL,
+  detail TEXT NOT NULL,
+  recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
