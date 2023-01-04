@@ -55,3 +55,23 @@ CREATE TABLE IF NOT EXISTS security_audit_log (
   recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS idempotency_ledger (
+  idempotency_key TEXT PRIMARY KEY,
+  request_hash TEXT NOT NULL,
+  status_code INTEGER NOT NULL,
+  response_json TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE OR REPLACE FUNCTION forbid_security_audit_mutation()
+RETURNS TRIGGER AS $$
+BEGIN
+  RAISE EXCEPTION 'Append-only security audit violation: security_audit_log rows are immutable and cannot be updated or deleted.'
+    USING ERRCODE = '55000';
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_immutable_security_audit ON security_audit_log;
+CREATE TRIGGER trg_immutable_security_audit
+  BEFORE UPDATE OR DELETE ON security_audit_log
+  FOR EACH ROW EXECUTE FUNCTION forbid_security_audit_mutation();
