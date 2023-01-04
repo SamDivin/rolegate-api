@@ -13,3 +13,9 @@ $(BIN_DIR)/token_crypto_cpp20: token_crypto_cpp20.cpp
 $(BIN_DIR)/test_token_crypto: test_token_crypto.cpp token_crypto_cpp20.cpp
 	mkdir -p $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) test_token_crypto.cpp -o $(BIN_DIR)/test_token_crypto
+
+test: all
+	$(BIN_DIR)/test_token_crypto
+
+clean:
+	rm -f $(BIN_DIR)/token_crypto_cpp20 $(BIN_DIR)/test_token_crypto
