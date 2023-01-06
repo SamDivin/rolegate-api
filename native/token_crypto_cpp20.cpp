@@ -100,3 +100,54 @@ std::array<uint8_t, 32> hmac_sha256(const uint8_t* key, size_t key_len, const ui
     auto inner_hash = sha256(inner.data(), inner.size());
     std::memcpy(outer.data() + 64, inner_hash.data(), 32);
     return sha256(outer.data(), outer.size());
+}
+
+// Single-block 32-byte PBKDF2-HMAC-SHA256 key derivation (RFC 8018)
+std::array<uint8_t, 32> pbkdf2_hmac_sha256_32(const std::string& password, const std::string& salt, uint32_t iterations) {
+    std::vector<uint8_t> salt_block(salt.size() + 4);
+    std::memcpy(salt_block.data(), salt.data(), salt.size());
+    salt_block[salt.size()] = 0;
+    salt_block[salt.size() + 1] = 0;
+    salt_block[salt.size() + 2] = 0;
+    salt_block[salt.size() + 3] = 1;
+
+    auto u = hmac_sha256(
+        reinterpret_cast<const uint8_t*>(password.data()), password.size(),
+        salt_block.data(), salt_block.size()
+    );
+    auto result = u;
+    for (uint32_t i = 1; i < iterations; ++i) {
+        u = hmac_sha256(
+            reinterpret_cast<const uint8_t*>(password.data()), password.size(),
+            u.data(), u.size()
+        );
+        for (size_t b = 0; b < 32; ++b) {
+            result[b] ^= u[b];
+        }
+    }
+    return result;
+}
+
+std::string to_hex(const std::array<uint8_t, 32>& bytes) {
+    std::ostringstream oss;
+    oss << std::hex << std::setfill('0');
+    for (uint8_t b : bytes) oss << std::setw(2) << static_cast<int>(b);
+    return oss.str();
+}
+
+bool constant_time_hex_eq(const std::string& a, const std::string& b) {
+    if (a.size() != b.size()) return false;
+    volatile uint8_t diff = 0;
+    for (size_t i = 0; i < a.size(); ++i) {
+        diff |= static_cast<uint8_t>(a[i] ^ b[i]);
+    }
+    return diff == 0;
+}
+
+} // namespace rolegate
+
+#ifdef STANDALONE_CLI
+int main() {
+    using namespace rolegate;
+    // Protocol over stdin (tab-delimited):
+    // PBKDF2\t<password>\t<salt>\t<iterations>
