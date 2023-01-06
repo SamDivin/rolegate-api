@@ -151,3 +151,54 @@ int main() {
     using namespace rolegate;
     // Protocol over stdin (tab-delimited):
     // PBKDF2\t<password>\t<salt>\t<iterations>
+    // VERIFY_PBKDF2\t<password>\t<salt>\t<iterations>\t<expectedHex>
+    // SIGN_HMAC\t<secret>\t<payload>
+    // VERIFY_HMAC\t<secret>\t<payload>\t<expectedHex>
+    std::string line;
+    if (!std::getline(std::cin, line)) return 1;
+
+    std::vector<std::string> parts;
+    size_t start = 0;
+    while (true) {
+        size_t tab = line.find('\t', start);
+        if (tab == std::string::npos) {
+            parts.push_back(line.substr(start));
+            break;
+        }
+        parts.push_back(line.substr(start, tab - start));
+        start = tab + 1;
+    }
+
+    if (parts[0] == "PBKDF2" && parts.size() >= 4) {
+        uint32_t iters = static_cast<uint32_t>(std::stoul(parts[3]));
+        auto dk = pbkdf2_hmac_sha256_32(parts[1], parts[2], iters);
+        std::cout << "{\"derivedHex\":\"" << to_hex(dk) << "\"}\n";
+        return 0;
+    }
+    if (parts[0] == "VERIFY_PBKDF2" && parts.size() >= 5) {
+        uint32_t iters = static_cast<uint32_t>(std::stoul(parts[3]));
+        auto dk = to_hex(pbkdf2_hmac_sha256_32(parts[1], parts[2], iters));
+        bool ok = constant_time_hex_eq(dk, parts[4]);
+        std::cout << "{\"valid\":" << (ok ? "true" : "false") << "}\n";
+        return 0;
+    }
+    if (parts[0] == "SIGN_HMAC" && parts.size() >= 3) {
+        auto mac = hmac_sha256(
+            reinterpret_cast<const uint8_t*>(parts[1].data()), parts[1].size(),
+            reinterpret_cast<const uint8_t*>(parts[2].data()), parts[2].size()
+        );
+        std::cout << "{\"signatureHex\":\"" << to_hex(mac) << "\"}\n";
+        return 0;
+    }
+    if (parts[0] == "VERIFY_HMAC" && parts.size() >= 4) {
+        auto mac = to_hex(hmac_sha256(
+            reinterpret_cast<const uint8_t*>(parts[1].data()), parts[1].size(),
+            reinterpret_cast<const uint8_t*>(parts[2].data()), parts[2].size()
+        ));
+        bool ok = constant_time_hex_eq(mac, parts[3]);
+        std::cout << "{\"valid\":" << (ok ? "true" : "false") << "}\n";
+        return 0;
+    }
+    return 1;
+}
+#endif
