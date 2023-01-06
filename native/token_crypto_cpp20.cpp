@@ -49,3 +49,54 @@ std::array<uint8_t, 32> sha256(const uint8_t* data, size_t len) {
         for (int i = 16; i < 64; ++i) {
             uint32_t s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3);
             uint32_t s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+        }
+
+        uint32_t a = h[0], b = h[1], c = h[2], d = h[3];
+        uint32_t e = h[4], f = h[5], g = h[6], hh = h[7];
+
+        for (int i = 0; i < 64; ++i) {
+            uint32_t S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            uint32_t ch = (e & f) ^ ((~e) & g);
+            uint32_t temp1 = hh + S1 + ch + K256[i] + w[i];
+            uint32_t S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
+            uint32_t temp2 = S0 + maj;
+
+            hh = g; g = f; f = e; e = d + temp1;
+            d = c; c = b; b = a; a = temp1 + temp2;
+        }
+
+        h[0] += a; h[1] += b; h[2] += c; h[3] += d;
+        h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
+    }
+
+    std::array<uint8_t, 32> out{};
+    for (int i = 0; i < 8; ++i) {
+        out[i * 4] = static_cast<uint8_t>((h[i] >> 24) & 0xffU);
+        out[i * 4 + 1] = static_cast<uint8_t>((h[i] >> 16) & 0xffU);
+        out[i * 4 + 2] = static_cast<uint8_t>((h[i] >> 8) & 0xffU);
+        out[i * 4 + 3] = static_cast<uint8_t>(h[i] & 0xffU);
+    }
+    return out;
+}
+
+std::array<uint8_t, 32> hmac_sha256(const uint8_t* key, size_t key_len, const uint8_t* msg, size_t msg_len) {
+    std::array<uint8_t, 64> k_pad{};
+    if (key_len > 64) {
+        auto hashed = sha256(key, key_len);
+        std::memcpy(k_pad.data(), hashed.data(), 32);
+    } else if (key_len > 0) {
+        std::memcpy(k_pad.data(), key, key_len);
+    }
+
+    std::vector<uint8_t> inner(64 + msg_len);
+    std::array<uint8_t, 64 + 32> outer{};
+    for (size_t i = 0; i < 64; ++i) {
+        inner[i] = k_pad[i] ^ 0x36U;
+        outer[i] = k_pad[i] ^ 0x5cU;
+    }
+    if (msg_len > 0) std::memcpy(inner.data() + 64, msg, msg_len);
+    auto inner_hash = sha256(inner.data(), inner.size());
+    std::memcpy(outer.data() + 64, inner_hash.data(), 32);
+    return sha256(outer.data(), outer.size());
