@@ -15,3 +15,20 @@ export async function createRoleGateDb(): Promise<PGlite> {
 
   const seeds = [
     {
+      id: 'usr-viewer-01',
+      email: 'viewer@rolegate.rw',
+      name: 'Keza Aline',
+      dept: 'Customer Support',
+      role: 'VIEWER',
+      salt: 'salt-rw-viewer-01',
+    },
+    {
+      id: 'usr-manager-02',
+      email: 'manager@rolegate.rw',
+      name: 'Mugisha Eric',
+      dept: 'Operations & Directory',
+      role: 'ORG_MANAGER',
+      salt: 'salt-rw-manager-02',
+    },
+    {
+      id: 'usr-auditor-03',
