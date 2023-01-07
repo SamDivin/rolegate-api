@@ -49,3 +49,21 @@ export async function createRoleGateDb(): Promise<PGlite> {
   ];
 
   for (const s of seeds) {
+    const hash = cppDerivePasswordHash(DEMO_PASSWORD, s.salt);
+    await db.query(
+      `INSERT INTO users (user_id, email, full_name, department, role, password_salt, password_hash_hex)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (email) DO NOTHING`,
+      [s.id, s.email, s.name, s.dept, s.role, s.salt, hash]
+    );
+  }
+
+  await db.query(
+    `INSERT INTO security_audit_log
+       (audit_id, event_type, actor_user_id, actor_role, target_path, http_status, family_id, correlation_id, detail)
+     VALUES ($1, 'CONTROL_PLANE_BOOT', 'usr-admin-04', 'SUPER_ADMIN', '/system/init', 200, NULL, 'boot-2023-01', 'Initialized declarative RBAC policy table and PL/pgSQL immutability triggers')`,
+    ['aud-boot-0001']
+  );
+
+  return db;
+}
