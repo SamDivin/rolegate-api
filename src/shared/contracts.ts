@@ -48,3 +48,54 @@ export function hasDangerousKeys(input: unknown, depth = 0): boolean {
   if (input === null || typeof input !== 'object') return false;
   if (Array.isArray(input)) return input.some((x) => hasDangerousKeys(x, depth + 1));
   for (const key of Object.getOwnPropertyNames(input)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return true;
+    if (hasDangerousKeys((input as Record<string, unknown>)[key], depth + 1)) return true;
+  }
+  return false;
+}
+
+export const LoginSchema = z
+  .object({
+    email: z.string().trim().email().max(120),
+    password: z.string().min(8).max(128),
+  })
+  .strict();
+
+export const InviteMemberSchema = z
+  .object({
+    email: z.string().trim().email().max(120),
+    fullName: z.string().trim().min(2).max(100).regex(SAFE_TEXT),
+    department: z.string().trim().min(2).max(80).regex(SAFE_TEXT),
+  })
+  .strict();
+
+export const CreateServiceKeySchema = z
+  .object({
+    label: z.string().trim().min(3).max(80).regex(SAFE_TEXT),
+    scope: z.enum(['READ_METRICS', 'SYNC_DIRECTORY', 'WEBHOOK_INGEST']),
+  })
+  .strict();
+
+export const AssignRoleSchema = z
+  .object({
+    targetUserId: z.string().trim().min(3).max(64).regex(SAFE_TEXT),
+    newRole: z.enum(ROLES),
+  })
+  .strict();
+
+export const EmergencyRotateSchema = z
+  .object({
+    reason: z.string().trim().min(5).max(160).regex(SAFE_TEXT),
+  })
+  .strict();
+
+export interface ProtectedEndpointSpec {
+  id: string;
+  method: 'GET' | 'POST';
+  path: string;
+  requiredPermission: Permission;
+  description: string;
+  allowedRoles: Role[];
+}
+
+export const PROTECTED_ENDPOINTS: ProtectedEndpointSpec[] = [
