@@ -150,3 +150,54 @@ export const PROTECTED_ENDPOINTS: ProtectedEndpointSpec[] = [
   {
     id: 'ep-rotate',
     method: 'POST',
+    path: '/api/v1/system/emergency-rotate',
+    requiredPermission: 'system:rotate_secrets',
+    description: 'Revoke active refresh-token families org-wide',
+    allowedRoles: ['SUPER_ADMIN'],
+  },
+];
+
+export const ROLEGATE_I18N: Record<
+  Locale,
+  {
+    brand: string;
+    subtitle: string;
+    navMatrix: string;
+    navRotation: string;
+    navConsole: string;
+    navAudit: string;
+    runMatrixBtn: string;
+    simulateTheftBtn: string;
+  }
+> = {
+  en: {
+    brand: 'RoleGate Control Plane',
+    subtitle: 'Declarative RBAC Guards · HttpOnly Session Rotation · C++20 PBKDF2-HMAC-SHA256',
+    navMatrix: '40-Cell RBAC Matrix',
+    navRotation: 'Token Reuse Lab',
+    navConsole: 'Session & API Explorer',
+    navAudit: 'Immutable Audit Log',
+    runMatrixBtn: 'Run Live 35-Cell Endpoint Matrix',
+    simulateTheftBtn: 'Simulate Refresh-Token Replay Attack',
+  },
+  rw: {
+    brand: 'RoleGate Umutekano wa API',
+    subtitle: 'Uburenganzira bwa RBAC · Guhindura Refresh-Token · C++20 PBKDF2-HMAC-SHA256',
+    navMatrix: 'Imbonerahamwe ya RBAC',
+    navRotation: 'Isuzuma rya Token Yibwe',
+    navConsole: 'ugerageza API n’Umwirondoro',
+    navAudit: 'Igitabo cy’Umutekano Kidahinduka',
+    runMatrixBtn: 'Tangiza Isuzuma rya 401/403 Yose',
+    simulateTheftBtn: 'Gerageza Kwiba Refresh-Token',
+  },
+  fr: {
+    brand: 'Plan de Contrôle RoleGate',
+    subtitle: 'Gardes RBAC Déclaratifs · Rotation Cookie HttpOnly · C++20 PBKDF2-HMAC-SHA256',
+    navMatrix: 'Matrice RBAC 35-Cellules',
+    navRotation: 'Labo Détection Vol Token',
+    navConsole: 'Explorateur Session & API',
+    navAudit: 'Journal d’Audit Immuable',
+    runMatrixBtn: 'Exécuter la Matrice 401/403 en Direct',
+    simulateTheftBtn: 'Simuler Rejeu de Refresh-Token',
+  },
+};
