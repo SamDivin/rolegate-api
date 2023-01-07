@@ -586,3 +586,200 @@ export function createRoleGateApp(
 
     // Legitimate rotation to Gen 2
     const gen2Opaque = `${familyId}.2.${crypto.randomBytes(16).toString('hex')}`;
+    await db.query(`UPDATE refresh_token_families SET current_generation = 2 WHERE family_id = $1`, [
+      familyId,
+    ]);
+    await db.query(
+      `INSERT INTO refresh_tokens (token_id, family_id, generation, token_hash_hex)
+       VALUES ($1, $2, 2, $3)`,
+      [`rt-lab-2-${crypto.randomUUID().slice(0, 6)}`, familyId, sha256Hex(gen2Opaque)]
+    );
+
+    // Attacker replays stolen Gen 1 -> family immediately transitions to REVOKED_REUSE_THEFT
+    await db.query(
+      `UPDATE refresh_token_families SET status = 'REVOKED_REUSE_THEFT', revoked_at = NOW() WHERE family_id = $1`,
+      [familyId]
+    );
+    await recordAudit(
+      'TOKEN_REUSE_THEFT_LOCKDOWN',
+      req,
+      401,
+      `Lab simulation: Gen #1 replay invalidated Gen #2 and locked family ${familyId}`,
+      familyId
+    );
+
+    res.json({
+      familyId,
+      actor: user.email,
+      steps: [
+        { step: 1, label: 'Issued Initial Session (Gen #1)', status: 'CONSUMED_BY_ROTATION' },
+        { step: 2, label: 'Legitimate Rotation -> Gen #2 Active', status: 'INVALIDATED_ON_THEFT' },
+        { step: 3, label: 'Attacker Replays Stolen Gen #1 Cookie', status: 'HTTP_401_REUSE_DETECTED' },
+        { step: 4, label: 'Entire Token Family Lockdown', status: 'REVOKED_REUSE_THEFT' },
+      ],
+    });
+  });
+
+  // --- 7 Declaratively Guarded Enterprise RBAC Endpoints ---
+  app.get(
+    '/api/v1/overview',
+    requirePermission('overview:read'),
+    async (req: AuthedRequest, res: Response) => {
+      const fams = await db.query<{ status: string; cnt: string | number }>(
+        `SELECT status, COUNT(*) AS cnt FROM refresh_token_families GROUP BY status`
+      );
+      await recordAudit('RBAC_ALLOW_200', req, 200, 'Read overview metrics');
+      res.json({
+        endpoint: '/api/v1/overview',
+        viewerRole: req.principal!.role,
+        familyBreakdown: fams.rows.map((r) => ({ status: r.status, count: Number(r.cnt) })),
+      });
+    }
+  );
+
+  app.get(
+    '/api/v1/reports',
+    requirePermission('reports:read'),
+    async (req: AuthedRequest, res: Response) => {
+      await recordAudit('RBAC_ALLOW_200', req, 200, 'Exported compliance report');
+      res.json({
+        endpoint: '/api/v1/reports',
+        generatedFor: req.principal!.email,
+        controlsVerified: ['HttpOnly-Strict-Cookies', 'Refresh-Reuse-Revocation', 'PLpgSQL-Immutable-Audit'],
+      });
+    }
+  );
+
+  app.post(
+    '/api/v1/members/invite',
+    requirePermission('members:invite'),
+    validateBody(InviteMemberSchema),
+    async (req: AuthedRequest, res: Response) => {
+      await withIdempotency(req, res, async () => {
+        const body = req.body as { email: string; fullName: string; department: string };
+        const newId = `usr-${crypto.randomUUID().slice(0, 8)}`;
+        await db.query(
+          `INSERT INTO users (user_id, email, full_name, department, role, password_salt, password_hash_hex)
+           VALUES ($1, $2, $3, $4, 'VIEWER', 'invited-salt', '00')
+           ON CONFLICT (email) DO NOTHING`,
+          [newId, body.email, body.fullName, body.department]
+        );
+        await recordAudit('MEMBER_INVITED', req, 201, `Invited ${body.email} as VIEWER`);
+        return {
+          status: 201,
+          body: { userId: newId, email: body.email, assignedRole: 'VIEWER' },
+        };
+      });
+    }
+  );
+
+  app.post(
+    '/api/v1/service-keys',
+    requirePermission('keys:manage'),
+    validateBody(CreateServiceKeySchema),
+    async (req: AuthedRequest, res: Response) => {
+      await withIdempotency(req, res, async () => {
+        const body = req.body as { label: string; scope: string };
+        const keyId = `rgk_${crypto.randomUUID().slice(0, 12)}`;
+        await db.query(
+          `INSERT INTO api_service_keys (key_id, label, scope, created_by) VALUES ($1, $2, $3, $4)`,
+          [keyId, body.label, body.scope, req.principal!.userId]
+        );
+        await recordAudit('SERVICE_KEY_MINTED', req, 201, `Created key ${keyId} (${body.scope})`);
+        return { status: 201, body: { keyId, label: body.label, scope: body.scope } };
+      });
+    }
+  );
+
+  app.get(
+    '/api/v1/audit-trail',
+    requirePermission('audit:read'),
+    async (req: AuthedRequest, res: Response) => {
+      const logs = await db.query<{
+        audit_id: string;
+        seq_no: string | number;
+        event_type: string;
+        actor_role: string | null;
+        target_path: string;
+        http_status: number;
+        family_id: string | null;
+        correlation_id: string;
+        detail: string;
+        recorded_at: string;
+      }>(`SELECT * FROM security_audit_log ORDER BY seq_no DESC LIMIT 40`);
+      res.json({
+        items: logs.rows.map((r) => ({
+          auditId: r.audit_id,
+          seqNo: Number(r.seq_no),
+          eventType: r.event_type,
+          actorRole: r.actor_role ?? 'ANONYMOUS',
+          targetPath: r.target_path,
+          httpStatus: r.http_status,
+          familyId: r.family_id,
+          correlationId: r.correlation_id,
+          detail: r.detail,
+          recordedAt: r.recorded_at,
+        })),
+      });
+    }
+  );
+
+  app.post(
+    '/api/v1/users/role',
+    requirePermission('roles:assign'),
+    validateBody(AssignRoleSchema),
+    async (req: AuthedRequest, res: Response) => {
+      await withIdempotency(req, res, async () => {
+        const body = req.body as { targetUserId: string; newRole: Role };
+        await db.query(`UPDATE users SET role = $1 WHERE user_id = $2`, [
+          body.newRole,
+          body.targetUserId,
+        ]);
+        await recordAudit(
+          'ROLE_ASSIGNED',
+          req,
+          200,
+          `Updated ${body.targetUserId} -> ${body.newRole}`
+        );
+        return { status: 200, body: { updated: true, targetUserId: body.targetUserId, newRole: body.newRole } };
+      });
+    }
+  );
+
+  app.post(
+    '/api/v1/system/emergency-rotate',
+    requirePermission('system:rotate_secrets'),
+    validateBody(EmergencyRotateSchema),
+    async (req: AuthedRequest, res: Response) => {
+      await withIdempotency(req, res, async () => {
+        const body = req.body as { reason: string };
+        await db.query(
+          `UPDATE refresh_token_families SET status = 'LOGGED_OUT', revoked_at = NOW() WHERE status = 'ACTIVE' AND family_id <> $1`,
+          [req.principal!.familyId]
+        );
+        await recordAudit('EMERGENCY_SECRET_ROTATION', req, 200, body.reason);
+        return { status: 200, body: { rotatedAllOtherFamilies: true, reason: body.reason } };
+      });
+    }
+  );
+
+  app.use(express.static(PUBLIC_DIR));
+
+  app.use((err: { type?: string }, req: AuthedRequest, res: Response, _next: NextFunction) => {
+    if (err?.type === 'entity.too.large') {
+      res.status(413).json({
+        error: 'PAYLOAD_TOO_LARGE',
+        message: 'Payload exceeds 16KB security ceiling.',
+        correlationId: req.correlationId,
+      });
+      return;
+    }
+    res.status(500).json({
+      error: 'INTERNAL_ERROR',
+      message: 'Unexpected control-plane error.',
+      correlationId: req.correlationId,
+    });
+  });
+
+  return app;
+}
