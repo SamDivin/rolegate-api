@@ -390,3 +390,199 @@ export function createRoleGateApp(
   app.post('/api/auth/login', validateBody(LoginSchema), async (req: AuthedRequest, res: Response) => {
     const { email, password } = req.body as { email: string; password: string };
     const uRes = await db.query<{
+      user_id: string;
+      email: string;
+      full_name: string;
+      role: Role;
+      password_salt: string;
+      password_hash_hex: string;
+      is_active: boolean;
+    }>(
+      `SELECT user_id, email, full_name, role, password_salt, password_hash_hex, is_active
+         FROM users WHERE LOWER(email) = LOWER($1)`,
+      [email]
+    );
+    const user = uRes.rows[0];
+    if (!user || !user.is_active || !cppVerifyPasswordHash(password, user.password_salt, user.password_hash_hex)) {
+      await recordAudit('LOGIN_FAILED', req, 401, `Invalid credentials for ${email}`);
+      res.status(401).json({
+        error: 'INVALID_CREDENTIALS',
+        message: 'Invalid email or password.',
+        correlationId: req.correlationId,
+      });
+      return;
+    }
+
+    const issued = await issueNewSessionForUser(user, req, res);
+    res.json({
+      authenticated: true,
+      principal: issued.principal,
+      familyId: issued.familyId,
+      generation: issued.generation,
+    });
+  });
+
+  // Refresh-Token Rotation with Reuse-Theft Family Revocation
+  app.post('/api/auth/refresh', async (req: AuthedRequest, res: Response) => {
+    const cookies = parseCookies(req.headers.cookie);
+    const rawRefresh = cookies.rg_refresh;
+    if (!rawRefresh) {
+      res.status(401).json({
+        error: 'MISSING_REFRESH_COOKIE',
+        message: 'No HttpOnly refresh token cookie present.',
+        correlationId: req.correlationId,
+      });
+      return;
+    }
+
+    const parts = rawRefresh.split('.');
+    if (parts.length !== 3) {
+      clearSessionCookies(res);
+      res.status(401).json({ error: 'MALFORMED_REFRESH_TOKEN', correlationId: req.correlationId });
+      return;
+    }
+
+    const tokenHash = sha256Hex(rawRefresh);
+    const tokRes = await db.query<{
+      token_id: string;
+      family_id: string;
+      generation: number;
+      used_at: string | null;
+      family_status: string;
+      current_generation: number;
+      user_id: string;
+      email: string;
+      full_name: string;
+      role: Role;
+    }>(
+      `SELECT t.token_id, t.family_id, t.generation, t.used_at,
+              f.status AS family_status, f.current_generation,
+              u.user_id, u.email, u.full_name, u.role
+         FROM refresh_tokens t
+         JOIN refresh_token_families f ON f.family_id = t.family_id
+         JOIN users u ON u.user_id = f.user_id
+        WHERE t.token_hash_hex = $1`,
+      [tokenHash]
+    );
+
+    const row = tokRes.rows[0];
+    if (!row) {
+      clearSessionCookies(res);
+      res.status(401).json({ error: 'UNKNOWN_REFRESH_TOKEN', correlationId: req.correlationId });
+      return;
+    }
+
+    // REUSE THEFT DETECTION: token was already rotated/used OR family already revoked!
+    if (
+      row.used_at !== null ||
+      row.generation !== row.current_generation ||
+      row.family_status !== 'ACTIVE'
+    ) {
+      await db.query(
+        `UPDATE refresh_token_families
+            SET status = 'REVOKED_REUSE_THEFT', revoked_at = NOW()
+          WHERE family_id = $1`,
+        [row.family_id]
+      );
+      clearSessionCookies(res);
+      await recordAudit(
+        'TOKEN_REUSE_THEFT_LOCKDOWN',
+        req,
+        401,
+        `Replay of rotated generation #${row.generation} detected! Entire family ${row.family_id} revoked.`,
+        row.family_id
+      );
+      res.status(401).json({
+        error: 'TOKEN_FAMILY_REVOKED_REUSE_DETECTED',
+        message: 'Refresh token reuse detected. Entire session family has been revoked for your protection.',
+        familyId: row.family_id,
+        replayedGeneration: row.generation,
+        correlationId: req.correlationId,
+      });
+      return;
+    }
+
+    // Atomic Rotation -> Generation + 1
+    const nextGen = row.current_generation + 1;
+    const nextSecret = crypto.randomBytes(24).toString('base64url');
+    const nextOpaque = `${row.family_id}.${nextGen}.${nextSecret}`;
+    const nextHash = sha256Hex(nextOpaque);
+
+    await db.query(`UPDATE refresh_tokens SET used_at = NOW() WHERE token_id = $1`, [row.token_id]);
+    await db.query(
+      `UPDATE refresh_token_families SET current_generation = $1 WHERE family_id = $2`,
+      [nextGen, row.family_id]
+    );
+    await db.query(
+      `INSERT INTO refresh_tokens (token_id, family_id, generation, token_hash_hex)
+       VALUES ($1, $2, $3, $4)`,
+      [`rt-${crypto.randomUUID().slice(0, 10)}`, row.family_id, nextGen, nextHash]
+    );
+
+    const principal: Principal = {
+      userId: row.user_id,
+      email: row.email,
+      fullName: row.full_name,
+      role: row.role,
+      familyId: row.family_id,
+    };
+    req.principal = principal;
+    const accessToken = mintAccessToken(principal);
+    setSessionCookies(res, accessToken, nextOpaque);
+    await recordAudit(
+      'REFRESH_TOKEN_ROTATED',
+      req,
+      200,
+      `Rotated ${row.family_id} gen #${row.generation} -> gen #${nextGen}`,
+      row.family_id
+    );
+
+    res.json({
+      rotated: true,
+      familyId: row.family_id,
+      previousGeneration: row.generation,
+      currentGeneration: nextGen,
+      principal,
+    });
+  });
+
+  app.post('/api/auth/logout', async (req: AuthedRequest, res: Response) => {
+    const cookies = parseCookies(req.headers.cookie);
+    const principal = await verifyAccessCookie(cookies.rg_access);
+    if (principal) {
+      await db.query(
+        `UPDATE refresh_token_families SET status = 'LOGGED_OUT', revoked_at = NOW() WHERE family_id = $1`,
+        [principal.familyId]
+      );
+      req.principal = principal;
+      await recordAudit('SESSION_LOGOUT', req, 200, `Logged out family ${principal.familyId}`);
+    }
+    clearSessionCookies(res);
+    res.json({ loggedOut: true });
+  });
+
+  // Interactive Theft Simulation Lab Endpoint (executes real Gen 1 -> Rotate Gen 2 -> Replay Gen 1!)
+  app.post('/api/lab/simulate-reuse-theft', async (req: AuthedRequest, res: Response) => {
+    const uRes = await db.query<{
+      user_id: string;
+      email: string;
+      full_name: string;
+      role: Role;
+    }>(`SELECT user_id, email, full_name, role FROM users WHERE role = 'ORG_MANAGER' LIMIT 1`);
+    const user = uRes.rows[0]!;
+
+    const familyId = `fam-lab-${crypto.randomUUID().slice(0, 8)}`;
+    const gen1Opaque = `${familyId}.1.${crypto.randomBytes(16).toString('hex')}`;
+    await db.query(
+      `INSERT INTO refresh_token_families (family_id, user_id, status, current_generation, user_agent_hint)
+       VALUES ($1, $2, 'ACTIVE', 1, 'TheftLab/Simulator')`,
+      [familyId, user.user_id]
+    );
+    await db.query(
+      `INSERT INTO refresh_tokens (token_id, family_id, generation, token_hash_hex, used_at)
+       VALUES ($1, $2, 1, $3, NOW())`,
+      [`rt-lab-1-${crypto.randomUUID().slice(0, 6)}`, familyId, sha256Hex(gen1Opaque)]
+    );
+
+    // Legitimate rotation to Gen 2
+    const gen2Opaque = `${familyId}.2.${crypto.randomBytes(16).toString('hex')}`;
