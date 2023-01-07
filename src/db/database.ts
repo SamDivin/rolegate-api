@@ -32,3 +32,20 @@ export async function createRoleGateDb(): Promise<PGlite> {
     },
     {
       id: 'usr-auditor-03',
+      email: 'auditor@rolegate.rw',
+      name: 'Uwase Sandrine',
+      dept: 'Risk & Compliance',
+      role: 'SECURITY_AUDITOR',
+      salt: 'salt-rw-auditor-03',
+    },
+    {
+      id: 'usr-admin-04',
+      email: 'admin@rolegate.rw',
+      name: 'Kwitonda Sam Divin',
+      dept: 'Platform Security',
+      role: 'SUPER_ADMIN',
+      salt: 'salt-rw-admin-04',
+    },
+  ];
+
+  for (const s of seeds) {
