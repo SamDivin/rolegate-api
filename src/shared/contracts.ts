@@ -99,3 +99,54 @@ export interface ProtectedEndpointSpec {
 }
 
 export const PROTECTED_ENDPOINTS: ProtectedEndpointSpec[] = [
+  {
+    id: 'ep-overview',
+    method: 'GET',
+    path: '/api/v1/overview',
+    requiredPermission: 'overview:read',
+    description: 'Read tenant workspace posture & active session telemetry',
+    allowedRoles: ['VIEWER', 'ORG_MANAGER', 'SECURITY_AUDITOR', 'SUPER_ADMIN'],
+  },
+  {
+    id: 'ep-reports',
+    method: 'GET',
+    path: '/api/v1/reports',
+    requiredPermission: 'reports:read',
+    description: 'Export quarterly operational compliance summary',
+    allowedRoles: ['ORG_MANAGER', 'SECURITY_AUDITOR', 'SUPER_ADMIN'],
+  },
+  {
+    id: 'ep-invite',
+    method: 'POST',
+    path: '/api/v1/members/invite',
+    requiredPermission: 'members:invite',
+    description: 'Provision new directory member (Idempotent)',
+    allowedRoles: ['ORG_MANAGER', 'SUPER_ADMIN'],
+  },
+  {
+    id: 'ep-keys',
+    method: 'POST',
+    path: '/api/v1/service-keys',
+    requiredPermission: 'keys:manage',
+    description: 'Mint scoped machine-to-machine API key (Idempotent)',
+    allowedRoles: ['ORG_MANAGER', 'SUPER_ADMIN'],
+  },
+  {
+    id: 'ep-audit',
+    method: 'GET',
+    path: '/api/v1/audit-trail',
+    requiredPermission: 'audit:read',
+    description: 'Inspect immutable PL/pgSQL security audit stream',
+    allowedRoles: ['SECURITY_AUDITOR', 'SUPER_ADMIN'],
+  },
+  {
+    id: 'ep-role',
+    method: 'POST',
+    path: '/api/v1/users/role',
+    requiredPermission: 'roles:assign',
+    description: 'Elevate or restrict principal RBAC role assignment',
+    allowedRoles: ['SUPER_ADMIN'],
+  },
+  {
+    id: 'ep-rotate',
+    method: 'POST',
