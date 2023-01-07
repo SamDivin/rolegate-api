@@ -6,3 +6,4 @@
 | 18 | 2023-01-04 15:22 | Merge feature branch: document trust boundaries and payload caps |
 | 25 | 2023-01-06 15:22 | Merge feature branch: optimize hot-path memory layout and batch throughput |
 | 34 | 2023-01-07 11:10 | Merge feature branch: attack prototype pollution, XSS vectors, and replay abuse |
+| 39 | 2023-01-07 14:12 | Merge feature branch: implement append-only ledger DDL and index constraints |
