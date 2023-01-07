@@ -8,3 +8,7 @@ async function main(): Promise<void> {
   const app = createRoleGateApp(db);
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[RoleGate API · Flagship #1] Listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+void main();
