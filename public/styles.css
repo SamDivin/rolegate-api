@@ -1,0 +1,80 @@
+:root {
+  --rail-bg: #09090b;
+  --rail-surface: #18181b;
+  --rail-border: #27272a;
+  --rail-text: #fafafa;
+  --rail-muted: #a1a1aa;
+  --canvas: #f8fafc;
+  --card: #ffffff;
+  --subtle: #f4f4f5;
+  --border: #e4e4e7;
+  --ink: #09090b;
+  --muted: #52525b;
+  --indigo: #4f46e5;
+  --indigo-soft: #eef2ff;
+  --emerald: #059669;
+  --emerald-soft: #ecfdf5;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --crimson: #dc2626;
+  --crimson-soft: #fef2f2;
+  --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Masterpiece Split Shell: Obsidian Rail + Alabaster Workspace */
+.rg-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 960px) {
+  .rg-shell { grid-template-columns: 264px minmax(0, 1fr); }
+}
+
+.rg-rail {
+  background: var(--rail-bg);
+  color: var(--rail-text);
+  border-bottom: 1px solid var(--rail-border);
+  padding: 1.15rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+@media (min-width: 960px) {
+  .rg-rail {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-bottom: none;
+    border-right: 1px solid var(--rail-border);
+    padding: 1.35rem 1.1rem;
+    justify-content: space-between;
+  }
+}
+
+.rg-brand { display: flex; align-items: center; gap: 0.7rem; }
+.rg-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #6366f1 0%, #10b981 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+.rg-brand-title { font-size: 0.95rem; font-weight: 800; letter-spacing: -0.02em; }
+.rg-flagship-tag {
