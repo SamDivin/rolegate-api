@@ -8,3 +8,4 @@
 | 34 | 2023-01-07 11:10 | Merge feature branch: attack prototype pollution, XSS vectors, and replay abuse |
 | 39 | 2023-01-07 14:12 | Merge feature branch: implement append-only ledger DDL and index constraints |
 | 46 | 2023-01-07 20:34 | Merge feature branch: strip unknown payload fields and cap JSON body at 16KB |
+| 53 | 2023-01-11 09:42 | Merge feature branch: record architecture trade-offs and failure-mode mitigations |
