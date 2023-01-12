@@ -238,3 +238,84 @@ body {
   min-height: 38px;
   padding: 0.45rem 0.95rem;
   border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.rg-btn-primary { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+.rg-btn-primary:hover { background: #27272a; }
+.rg-btn-secondary { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+.rg-btn-danger { background: var(--crimson); color: #fff; border: 1px solid var(--crimson); }
+
+.rg-matrix-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.rg-matrix { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.rg-matrix th, .rg-matrix td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.rg-matrix th {
+  background: #fafafa;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.rg-method {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  margin-right: 0.4rem;
+}
+.rg-method.GET { background: var(--indigo-soft); color: var(--indigo); }
+.rg-method.POST { background: var(--emerald-soft); color: var(--emerald); }
+
+.rg-cell-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+}
+.rg-cell-badge.s200 { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(5,150,105,0.25); }
+.rg-cell-badge.s401 { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(217,119,6,0.25); }
+.rg-cell-badge.s403 { background: var(--crimson-soft); color: var(--crimson); border: 1px solid rgba(220,38,38,0.25); }
+.rg-cell-badge.idle { background: var(--subtle); color: var(--muted); }
+
+/* Token Rotation DAG Cards */
+.rg-dag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+.rg-dag-step {
+  padding: 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fafafa;
+}
+.rg-dag-step.alert {
+  background: var(--crimson-soft);
+  border-color: rgba(220, 38, 38, 0.4);
+}
+
+.rg-audit-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+}
