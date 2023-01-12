@@ -274,3 +274,141 @@ export function App(): React.ReactElement {
                 <path d="M14 2v6h6" />
                 <path d="M8 13h8" />
                 <path d="M8 17h8" />
+              </svg>
+              <span>{t.navAudit}</span>
+            </button>
+          </nav>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <div className="rg-session-box">
+            <div style={{ display: 'flex', alignItems: 'center', fontWeight: 700, marginBottom: '0.3rem' }}>
+              <span className={`rg-live-dot ${session.authenticated ? '' : 'off'}`} />
+              <span>{session.authenticated ? session.principal?.role : 'UNAUTHENTICATED'}</span>
+            </div>
+            {session.authenticated && session.principal ? (
+              <>
+                <div style={{ color: 'var(--rail-muted)' }}>{session.principal.email}</div>
+                <div className="mono" style={{ fontSize: '0.68rem', color: '#a5b4fc', marginTop: '0.25rem' }}>
+                  {session.principal.familyId} · GEN #{session.tokenFamily?.current_generation ?? 1}
+                </div>
+              </>
+            ) : (
+              <div style={{ color: 'var(--rail-muted)' }}>No HttpOnly cookie active</div>
+            )}
+          </div>
+
+          <div className="rg-locale-bar" role="group" aria-label="Language">
+            {LOCALES.map((loc) => (
+              <button
+                key={loc}
+                type="button"
+                className={locale === loc ? 'active' : ''}
+                onClick={() => setLocale(loc)}
+              >
+                {loc.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      <main className="rg-main">
+        <header className="rg-header">
+          <div>
+            <h1>{t.brand}</h1>
+            <p>{t.subtitle}</p>
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            {session.authenticated && (
+              <>
+                <button type="button" className="rg-btn-secondary" onClick={() => void handleRotateCookie()}>
+                  ↻ Rotate Refresh Cookie
+                </button>
+                <button type="button" className="rg-btn-secondary" onClick={() => void handleLogout()}>
+                  Sign Out (Clear Cookies)
+                </button>
+              </>
+            )}
+          </div>
+        </header>
+
+        <section aria-label="Persona Switcher">
+          <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--muted)', marginBottom: '0.5rem' }}>
+            One-Click HttpOnly Cookie Persona Switcher (Server-Verified RBAC)
+          </div>
+          <div className="rg-persona-strip">
+            {personas.map((p) => {
+              const isCurrent = session.principal?.email === p.email;
+              return (
+                <button
+                  key={p.userId}
+                  type="button"
+                  className={`rg-persona-card ${isCurrent ? 'active' : ''}`}
+                  onClick={() => void loginAs(p.email)}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                    <strong style={{ fontSize: '0.84rem' }}>{p.fullName}</strong>
+                    <span className="rg-role-pill">{p.role}</span>
+                  </div>
+                  <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                    {p.email}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {rotationMsg && (
+          <div
+            role="status"
+            style={{
+              padding: '0.7rem 0.95rem',
+              borderRadius: '8px',
+              background: 'var(--emerald-soft)',
+              border: '1px solid rgba(5,150,105,0.3)',
+              color: 'var(--emerald)',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+            }}
+          >
+            ✓ {rotationMsg}
+          </div>
+        )}
+
+        {tab === 'matrix' && (
+          <section className="rg-card">
+            <div className="rg-card-head">
+              <div>
+                <h2>Declarative RBAC Endpoint Matrix (7 Protected Routes × 5 Principal States)</h2>
+                <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.15rem' }}>
+                  Verifies zero scattered route checks: unauthenticated requests return 401 and lower-privilege roles return 403.
+                </div>
+              </div>
+              <button
+                type="button"
+                className="rg-btn-primary"
+                disabled={probing}
+                onClick={() => void runLiveMatrixProbe()}
+              >
+                {probing ? 'Probing 35 Live Cells…' : `▶ ${t.runMatrixBtn}`}
+              </button>
+            </div>
+
+            <div className="rg-matrix-wrap">
+              <table className="rg-matrix">
+                <thead>
+                  <tr>
+                    <th>Protected Endpoint &amp; Guard Decorator</th>
+                    <th>UNAUTH</th>
+                    {ROLES.map((r) => (
+                      <th key={r}>{r}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {PROTECTED_ENDPOINTS.map((ep) => (
+                    <tr key={ep.id}>
+                      <td>
+                        <div>
