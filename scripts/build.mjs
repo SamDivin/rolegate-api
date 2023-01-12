@@ -6,3 +6,6 @@ await esbuild.build({
   minify: true,
   target: ['es2020'],
   outfile: 'public/bundle.js',
+});
+
+console.log('[RoleGate API] Built public/bundle.js');
