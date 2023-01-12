@@ -412,3 +412,141 @@ export function App(): React.ReactElement {
                     <tr key={ep.id}>
                       <td>
                         <div>
+                          <span className={`rg-method ${ep.method}`}>{ep.method}</span>
+                          <code className="mono" style={{ fontWeight: 700 }}>
+                            {ep.path}
+                          </code>
+                        </div>
+                        <div style={{ fontSize: '0.72rem', color: 'var(--muted)', marginTop: '0.2rem' }}>
+                          <code>@RequirePermission(&apos;{ep.requiredPermission}&apos;)</code> · {ep.description}
+                        </div>
+                      </td>
+
+                      {MATRIX_ACTORS.map((actor) => {
+                        const live = matrixResults[`${ep.id}:${actor}`];
+                        const expectedStatus =
+                          actor === 'UNAUTH'
+                            ? 401
+                            : roleHasPermission(actor, ep.requiredPermission)
+                            ? ep.method === 'POST' && (ep.id === 'ep-invite' || ep.id === 'ep-keys')
+                              ? 201
+                              : 200
+                            : 403;
+
+                        const status = live?.status ?? expectedStatus;
+                        const badgeCls =
+                          status < 300 ? 's200' : status === 401 ? 's401' : 's403';
+                        return (
+                          <td key={actor}>
+                            <span className={`rg-cell-badge ${live ? badgeCls : 'idle'}`}>
+                              {live
+                                ? `${status < 300 ? '✓' : status === 401 ? '⊘' : '✕'} ${status} (${live.ms}ms)`
+                                : `Policy: ${expectedStatus}`}
+                            </span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {tab === 'rotation' && (
+          <section className="rg-card">
+            <div className="rg-card-head">
+              <div>
+                <h2>Refresh-Token Family Rotation &amp; Reuse-Theft Detonation Lab</h2>
+                <div style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '0.15rem' }}>
+                  If a stolen Generation #1 refresh cookie is replayed after legitimate rotation to Generation #2, RoleGate revokes the entire token family immediately.
+                </div>
+              </div>
+              <button
+                type="button"
+                className="rg-btn-danger"
+                onClick={() => void handleSimulateTheft()}
+              >
+                ⚡ {t.simulateTheftBtn}
+              </button>
+            </div>
+
+            {theftTrace ? (
+              <div>
+                <div className="mono" style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--crimson)' }}>
+                  LOCKDOWN TRIGGERED · Family: {theftTrace.familyId} · Principal: {theftTrace.actor}
+                </div>
+                <div className="rg-dag-grid">
+                  {theftTrace.steps.map((st) => (
+                    <article
+                      key={st.step}
+                      className={`rg-dag-step ${st.step >= 3 ? 'alert' : ''}`}
+                    >
+                      <div className="mono" style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--muted)' }}>
+                        STEP 0{st.step}
+                      </div>
+                      <div style={{ fontWeight: 800, fontSize: '0.86rem', margin: '0.25rem 0' }}>
+                        {st.label}
+                      </div>
+                      <code className="mono" style={{ fontSize: '0.72rem' }}>
+                        {st.status}
+                      </code>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+                Click <strong>{t.simulateTheftBtn}</strong> above to execute a real database token-family theft sequence and inspect the resulting lockdown trace.
+              </p>
+            )}
+          </section>
+        )}
+
+        {tab === 'audit' && (
+          <section className="rg-card">
+            <div className="rg-card-head">
+              <div>
+                <h2>Immutable PL/pgSQL Security Audit Stream</h2>
+                <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
+                  Protected by <code>@RequirePermission(&apos;audit:read&apos;)</code> (`SECURITY_AUDITOR` or `SUPER_ADMIN` required).
+                </div>
+              </div>
+              <button type="button" className="rg-btn-secondary" onClick={() => void loadAuditTrail()}>
+                ↻ Refresh Stream
+              </button>
+            </div>
+
+            {auditLogs.length === 0 ? (
+              <p style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+                Sign in as <strong>Uwase Sandrine (SECURITY_AUDITOR)</strong> or <strong>Kwitonda Sam Divin (SUPER_ADMIN)</strong> above to read the protected security audit log.
+              </p>
+            ) : (
+              <div>
+                {auditLogs.map((row) => (
+                  <div key={row.auditId} className="rg-audit-row">
+                    <div>
+                      <strong className="mono">#{row.seqNo} · {row.eventType}</strong>{' '}
+                      <span style={{ color: 'var(--muted)' }}>({row.actorRole})</span>
+                      <div style={{ color: 'var(--muted)', fontSize: '0.74rem' }}>
+                        {row.targetPath} — {row.detail}
+                      </div>
+                    </div>
+                    <span
+                      className={`rg-cell-badge ${
+                        row.httpStatus < 300 ? 's200' : row.httpStatus === 401 ? 's401' : 's403'
+                      }`}
+                    >
+                      HTTP {row.httpStatus}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
