@@ -61,3 +61,34 @@ describe('RoleGate API (Flagship #1) — Automated 401/403 RBAC Matrix, Refresh 
           expect(r.status, `${role} should be 403 on ${ep.path}`).toBe(403);
         } else {
           expect(r.status, `${role} should succeed on ${ep.path}`).toBeGreaterThanOrEqual(200);
+          expect(r.status).toBeLessThan(300);
+        }
+      }
+    }
+  });
+
+  it('rotates refresh tokens cleanly and revokes the ENTIRE token family when a rotated token is replayed', async () => {
+    const db = await createRoleGateDb();
+    const app = createRoleGateApp(db);
+
+    const login = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'manager@rolegate.rw', password: DEMO_PASSWORD });
+    expect(login.status).toBe(200);
+    const gen1Cookies = (login.headers['set-cookie'] as unknown as string[]).map((c) => c.split(';')[0]).join('; ');
+
+    // Legitimate rotation Gen #1 -> Gen #2
+    const rot1 = await request(app).post('/api/auth/refresh').set('Cookie', gen1Cookies);
+    expect(rot1.status).toBe(200);
+    expect(rot1.body.currentGeneration).toBe(2);
+    const gen2Cookies = (rot1.headers['set-cookie'] as unknown as string[]).map((c) => c.split(';')[0]).join('; ');
+
+    // Gen #2 access cookie currently works
+    const checkBeforeTheft = await request(app).get('/api/v1/reports').set('Cookie', gen2Cookies);
+    expect(checkBeforeTheft.status).toBe(200);
+
+    // Attacker replays captured Gen #1 cookie!
+    const replayAttack = await request(app).post('/api/auth/refresh').set('Cookie', gen1Cookies);
+    expect(replayAttack.status).toBe(401);
+    expect(replayAttack.body.error).toBe('TOKEN_FAMILY_REVOKED_REUSE_DETECTED');
+
