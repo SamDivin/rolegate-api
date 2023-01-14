@@ -92,3 +92,35 @@ describe('RoleGate API (Flagship #1) — Automated 401/403 RBAC Matrix, Refresh 
     expect(replayAttack.status).toBe(401);
     expect(replayAttack.body.error).toBe('TOKEN_FAMILY_REVOKED_REUSE_DETECTED');
 
+    // Now even the legitimate user's Gen #2 access & refresh cookies are immediately rejected (family locked)!
+    const afterLockdownAccess = await request(app).get('/api/v1/reports').set('Cookie', gen2Cookies);
+    expect(afterLockdownAccess.status).toBe(401);
+
+    const afterLockdownRefresh = await request(app).post('/api/auth/refresh').set('Cookie', gen2Cookies);
+    expect(afterLockdownRefresh.status).toBe(401);
+  });
+
+  it('rejects forged cookie signatures, prototype pollution, payload mismatch, and audit log deletion', async () => {
+    const db = await createRoleGateDb();
+    const app = createRoleGateApp(db);
+
+    // Forged cookie HMAC
+    const forged = await request(app)
+      .get('/api/v1/overview')
+      .set('Cookie', 'rg_access=eyJyb2xlIjoiU1VQRVJfQURNSU4ifQ.0000000000000000000000000000000000000000000000000000000000000000');
+    expect(forged.status).toBe(401);
+
+    // Prototype pollution
+    const proto = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"__proto__":{"admin":true},"email":"admin@rolegate.rw","password":"x"}');
+    expect(proto.status).toBe(400);
+    expect(proto.body.error).toBe('PROTOTYPE_POLLUTION_BLOCKED');
+
+    // PL/pgSQL immutability trigger on security_audit_log
+    await expect(
+      db.query(`DELETE FROM security_audit_log WHERE audit_id = 'aud-boot-0001'`)
+    ).rejects.toThrow(/Append-only security audit violation/i);
+  });
+});
