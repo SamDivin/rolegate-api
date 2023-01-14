@@ -11,3 +11,4 @@
 | 53 | 2023-01-11 09:42 | Merge feature branch: record architecture trade-offs and failure-mode mitigations |
 | 62 | 2023-01-12 15:43 | Merge feature branch: wire Express route handlers with correlation IDs |
 | 68 | 2023-01-13 13:58 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
+| 74 | 2023-01-14 09:26 | Merge feature branch: define strict Zod validation rules and boundary constraints |
