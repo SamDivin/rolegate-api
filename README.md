@@ -5,3 +5,6 @@
 
 ## Societal Problem
 Early-stage platforms frequently leak sensitive tenant data because authorization checks are scattered inconsistently across handlers and stolen refresh tokens remain valid indefinitely.
+
+## Flagship Security Guarantees
+- **Declarative RBAC Permission Guards**: Centralized `requirePermission(...)` + global Zod validation pipe enforced across all 7 protected routes (`35-cell` automated `401/403/2xx` test matrix).
