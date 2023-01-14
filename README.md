@@ -8,3 +8,7 @@ Early-stage platforms frequently leak sensitive tenant data because authorizatio
 
 ## Flagship Security Guarantees
 - **Declarative RBAC Permission Guards**: Centralized `requirePermission(...)` + global Zod validation pipe enforced across all 7 protected routes (`35-cell` automated `401/403/2xx` test matrix).
+- **HttpOnly SameSite=Strict Cookie Sessions**: Zero `localStorage` token exposure to XSS.
+- **Refresh-Token Family Rotation & Reuse-Theft Lockdown**: Replaying any previously rotated refresh token immediately transitions the entire `refresh_token_families` record to `REVOKED_REUSE_THEFT`.
+- **Compiled ISO C++20 Cryptographic Kernel**: RFC-verified 10,000-round `PBKDF2-HMAC-SHA256` and constant-time MAC verification.
+- **Append-Only Security Audit Stream**: PostgreSQL `BEFORE UPDATE OR DELETE` trigger (`ERRCODE 55000`).
