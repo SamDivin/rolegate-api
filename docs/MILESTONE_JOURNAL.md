@@ -13,3 +13,4 @@
 | 68 | 2023-01-13 13:58 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
 | 74 | 2023-01-14 09:26 | Merge feature branch: define strict Zod validation rules and boundary constraints |
 | 81 | 2023-01-14 15:27 | Merge feature branch: enforce SHA-256 request hash replay & 422 mismatch check |
+| 88 | 2023-01-16 10:35 | Merge feature branch: attack prototype pollution, XSS vectors, and replay abuse |

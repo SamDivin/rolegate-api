@@ -1,0 +1,7 @@
+services:
+  rolegate-api:
+    build: .
+    ports:
+      - "4013:4013"
+    environment:
+      - PORT=4013
