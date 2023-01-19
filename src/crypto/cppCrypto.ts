@@ -30,3 +30,19 @@ export function cppDerivePasswordHash(password: string, salt: string): string {
 }
 
 export function cppVerifyPasswordHash(
+  password: string,
+  salt: string,
+  expectedHex: string
+): boolean {
+  ensureNative();
+  const out = execFileSync(BIN_PATH, [], {
+    input: `VERIFY_PBKDF2\t${clean(password)}\t${clean(salt)}\t${PBKDF2_ITERS}\t${clean(expectedHex)}\n`,
+    encoding: 'utf8',
+  });
+  return (JSON.parse(out) as { valid: boolean }).valid;
+}
+
+export function cppSignHmac(secret: string, payload: string): string {
+  ensureNative();
+  const out = execFileSync(BIN_PATH, [], {
+    input: `SIGN_HMAC\t${clean(secret)}\t${clean(payload)}\n`,
