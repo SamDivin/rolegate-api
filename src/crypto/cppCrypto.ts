@@ -46,3 +46,20 @@ export function cppSignHmac(secret: string, payload: string): string {
   ensureNative();
   const out = execFileSync(BIN_PATH, [], {
     input: `SIGN_HMAC\t${clean(secret)}\t${clean(payload)}\n`,
+    encoding: 'utf8',
+  });
+  return (JSON.parse(out) as { signatureHex: string }).signatureHex;
+}
+
+export function cppVerifyHmac(secret: string, payload: string, expectedHex: string): boolean {
+  ensureNative();
+  const out = execFileSync(BIN_PATH, [], {
+    input: `VERIFY_HMAC\t${clean(secret)}\t${clean(payload)}\t${clean(expectedHex)}\n`,
+    encoding: 'utf8',
+  });
+  return (JSON.parse(out) as { valid: boolean }).valid;
+}
+
+export function sha256Hex(raw: string): string {
+  return crypto.createHash('sha256').update(raw).digest('hex');
+}
