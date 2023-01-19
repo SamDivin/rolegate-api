@@ -15,3 +15,4 @@
 | 81 | 2023-01-14 15:27 | Merge feature branch: enforce SHA-256 request hash replay & 422 mismatch check |
 | 88 | 2023-01-16 10:35 | Merge feature branch: attack prototype pollution, XSS vectors, and replay abuse |
 | 96 | 2023-01-19 13:45 | Merge feature branch: tighten integer overflow and edge-case guards |
+| 99 | 2023-01-19 15:29 | feat(idempotency): enforce SHA-256 request hash replay & 422 mismatch check |
