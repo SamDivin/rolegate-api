@@ -14,3 +14,19 @@ function ensureNative(): void {
   if (!fs.existsSync(BIN_PATH)) {
     execFileSync('make', ['-C', path.join(REPO_ROOT, 'native'), 'all'], { stdio: 'pipe' });
   }
+}
+
+function clean(s: string): string {
+  return s.replace(/[\t\r\n]/g, '');
+}
+
+export function cppDerivePasswordHash(password: string, salt: string): string {
+  ensureNative();
+  const out = execFileSync(BIN_PATH, [], {
+    input: `PBKDF2\t${clean(password)}\t${clean(salt)}\t${PBKDF2_ITERS}\n`,
+    encoding: 'utf8',
+  });
+  return (JSON.parse(out) as { derivedHex: string }).derivedHex;
+}
+
+export function cppVerifyPasswordHash(
