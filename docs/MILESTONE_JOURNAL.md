@@ -18,3 +18,4 @@
 | 99 | 2023-01-19 15:29 | feat(idempotency): enforce SHA-256 request hash replay & 422 mismatch check |
 | 100 | 2023-01-22 14:39 | fix(validation): strip unknown payload fields and cap JSON body at 16KB |
 | 101 | 2023-01-22 14:44 | feat(i18n): add Kinyarwanda (RW), English (EN), and French (FR) copy |
+| 102 | 2023-01-22 15:30 | feat(ui): build responsive component hierarchy and status badges |
