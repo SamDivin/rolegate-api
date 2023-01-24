@@ -29,3 +29,8 @@
 | 110 | 2023-01-23 11:11 | Merge feature branch: define strict Zod validation rules and boundary constraints |
 | 111 | 2023-01-23 14:01 | feat(db): implement append-only ledger DDL and index constraints |
 | 112 | 2023-01-23 14:16 | feat(triggers): harden PL/pgSQL immutability trigger error codes |
+| 113 | 2023-01-23 14:28 | feat(engine): implement deterministic core domain calculation pass |
+| 114 | 2023-01-23 14:42 | refactor(engine): tighten integer overflow and edge-case guards |
+| 115 | 2023-01-23 15:33 | perf(kernel): optimize hot-path memory layout and batch throughput |
+| 116 | 2023-01-24 09:56 | feat(api): wire Express route handlers with correlation IDs |
+| 117 | 2023-01-24 10:20 | Merge feature branch: enforce SHA-256 request hash replay & 422 mismatch check |
