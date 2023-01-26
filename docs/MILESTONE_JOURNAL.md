@@ -55,3 +55,4 @@
 | 136 | 2023-01-26 10:00 | fix(validation): strip unknown payload fields and cap JSON body at 16KB |
 | 137 | 2023-01-26 10:51 | Merge feature branch: add Kinyarwanda (RW), English (EN), and French (FR) copy |
 | 138 | 2023-01-26 20:07 | feat(ui): build responsive component hierarchy and status badges |
+| 139 | 2023-01-26 20:13 | style(a11y): refine 360px mobile grid, focus rings, and contrast ratios |
