@@ -71,3 +71,7 @@
 | 152 | 2023-01-28 15:18 | feat(api): wire Express route handlers with correlation IDs |
 | 153 | 2023-01-28 15:26 | Merge feature branch: enforce SHA-256 request hash replay & 422 mismatch check |
 | 154 | 2023-01-28 15:40 | fix(validation): strip unknown payload fields and cap JSON body at 16KB |
+| 155 | 2023-01-28 20:19 | feat(i18n): add Kinyarwanda (RW), English (EN), and French (FR) copy |
+| 156 | 2023-01-28 20:44 | feat(ui): build responsive component hierarchy and status badges |
+| 157 | 2023-01-28 21:28 | style(a11y): refine 360px mobile grid, focus rings, and contrast ratios |
+| 158 | 2023-01-28 21:35 | Merge feature branch: ensure keyboard tab order and ARIA live-region announcements |
