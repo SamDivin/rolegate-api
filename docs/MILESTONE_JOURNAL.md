@@ -63,3 +63,4 @@
 | 144 | 2023-01-27 09:28 | docs(threat-model): document trust boundaries and payload caps |
 | 145 | 2023-01-27 09:35 | Merge feature branch: initialize module layout and strict compiler flags |
 | 146 | 2023-01-27 10:27 | feat(schema): define strict Zod validation rules and boundary constraints |
+| 147 | 2023-01-28 09:16 | feat(db): implement append-only ledger DDL and index constraints |
