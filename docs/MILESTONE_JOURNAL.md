@@ -80,3 +80,4 @@
 | 161 | 2023-01-29 14:28 | docs(adr): record architecture trade-offs and failure-mode mitigations |
 | 162 | 2023-01-30 10:03 | docs(threat-model): document trust boundaries and payload caps |
 | 163 | 2023-01-30 10:09 | chore(scaffold): initialize module layout and strict compiler flags |
+| 164 | 2023-01-30 10:42 | feat(schema): define strict Zod validation rules and boundary constraints |
