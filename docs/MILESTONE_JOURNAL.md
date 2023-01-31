@@ -83,3 +83,4 @@
 | 164 | 2023-01-30 10:42 | feat(schema): define strict Zod validation rules and boundary constraints |
 | 165 | 2023-01-31 09:16 | Merge feature branch: implement append-only ledger DDL and index constraints |
 | 166 | 2023-01-31 09:30 | feat(triggers): harden PL/pgSQL immutability trigger error codes |
+| 167 | 2023-01-31 10:48 | feat(engine): implement deterministic core domain calculation pass |
