@@ -319,3 +319,30 @@ body {
   border-bottom: 1px solid var(--border);
   font-size: 0.78rem;
 }
+
+/* Reference pass: capsule navigation, soft cobalt atmosphere, rounded bento. */
+body { background:radial-gradient(ellipse 900px 450px at 75% 0, #dfe7fd 0, transparent 70%),#f3f5fa; }
+.rg-shell { grid-template-columns:minmax(0,1fr); }
+.rg-shell > *, .rg-main, .rg-rail, .rg-card { min-width:0; }
+.rg-main { gap:1.5rem; }
+.rg-header { padding:1rem 0 1.5rem; }
+.rg-header h1 { font-size:clamp(1.8rem,3.5vw,3rem);letter-spacing:-.06em;font-weight:600; }
+.rg-header p { line-height:1.7;max-width:600px; }
+.rg-card { border-radius:28px;padding:1.4rem;box-shadow:0 18px 42px -20px #142d651c; }
+.rg-persona-card,.rg-dag-step { border-radius:22px; }
+.rg-session-box { border-radius:22px;padding:1rem;overflow-wrap:anywhere; }
+.rg-nav { min-width:0;max-width:100%;padding:5px;background:#131721;border-radius:999px; }
+.rg-nav-btn { border-radius:999px;flex-shrink:0;font-size:.72rem; }
+.rg-nav-btn.active { box-shadow:none;background:#eaf0ff;color:#14264d; }
+.rg-btn-primary,.rg-btn-secondary,.rg-btn-danger { border-radius:999px;min-height:44px; }
+.rg-btn-primary { background:#13294e;border-color:#13294e; }
+.rg-brand-icon { border-radius:50%;background:linear-gradient(135deg,#2563eb,#50b6df); }
+.rg-rail { background:radial-gradient(ellipse 330px 400px at 20% 0,#112e56,transparent),#080f1d; }
+.rg-matrix-wrap { max-width:100%;border-radius:20px; }
+.rg-matrix { min-width:860px; }
+.rg-persona-card > div:first-child { flex-wrap:wrap;gap:.4rem; }
+.rg-audit-row { overflow-wrap:anywhere; }
+.rg-role-pill { border-radius:999px;font-size:.6rem; }
+button:focus-visible { outline:3px solid #2e89e7;outline-offset:3px; }
+@media(min-width:960px){.rg-shell{grid-template-columns:264px minmax(0,1fr)}.rg-nav{border-radius:25px}.rg-nav-btn{white-space:normal;min-height:42px}}
+@media(max-width:600px){.rg-card{padding:1rem}.rg-nav{max-width:calc(100vw - 32px)}.rg-persona-strip{grid-template-columns:minmax(0,1fr)}.rg-persona-card{padding:1rem}.rg-main{padding:1rem 1rem 2rem}.rg-header h1{font-size:2rem}.rg-session-box{font-size:.7rem}}

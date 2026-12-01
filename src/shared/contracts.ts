@@ -173,7 +173,7 @@ export const ROLEGATE_I18N: Record<
   en: {
     brand: 'RoleGate Control Plane',
     subtitle: 'Declarative RBAC Guards · HttpOnly Session Rotation · C++20 PBKDF2-HMAC-SHA256',
-    navMatrix: '40-Cell RBAC Matrix',
+    navMatrix: '35-Cell RBAC Matrix',
     navRotation: 'Token Reuse Lab',
     navConsole: 'Session & API Explorer',
     navAudit: 'Immutable Audit Log',
